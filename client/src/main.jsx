@@ -151,8 +151,6 @@ async function bootstrap() {
     groups: window.DASH_DATA.close_type_cards.length,
   });
 
-  // Không import data.js hoặc sample-data.js
-  // vì chúng chứa dữ liệu mẫu.
   await import('./legacy/so-api.js');
   await import('./legacy/tweaks-panel.jsx');
   await import('./legacy/core.jsx');
