@@ -1,0 +1,61 @@
+# ==========================================
+# SO Cancellation Dashboard
+# React + Vite + Node.js + Express
+# ==========================================
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment / Database credentials
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Build / Deploy
+dist/
+**/dist/
+build/
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Temporary / Cache
+tmp/
+temp/
+.cache/
+.npm_cache
+*.tmp
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# AI / Agent metadata
+.agent/
+.agent-memory/
+.spark/
+
+# Backup files
+*.bak
+*.backup
+*.old

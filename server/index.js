@@ -1,0 +1,98 @@
+require('dotenv').config({ quiet: true });
+
+const express = require('express');
+const cors = require('cors');
+const { getPool } = require('./config/db');
+
+const app = express();
+const PORT = Number(process.env.PORT) || 3001;
+
+app.use(cors({
+  origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+}));
+
+app.use(express.json());
+
+// API 1: Kiểm tra Backend
+app.get('/api/health', (req, res) => {
+  res.json({
+    success: true,
+    message: 'SO Cancellation Backend is running',
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// API 2: Kiểm tra kết nối SQL Server
+app.get('/api/db-test', async (req, res) => {
+  try {
+    const pool = await getPool();
+
+    const result = await pool.request().query(`
+      SELECT
+        DB_NAME() AS database_name,
+        GETDATE() AS server_time
+    `);
+
+    res.json({
+      success: true,
+      message: 'SQL Server connected successfully',
+      data: result.recordset[0],
+    });
+  } catch (error) {
+    console.error('Database connection failed:', error);
+
+    res.status(503).json({
+      success: false,
+      message: 'Cannot connect to SQL Server',
+    });
+  }
+});
+
+// API 3: Kiểm tra truy cập dữ liệu ERP T8
+app.get('/api/erp-test', async (req, res) => {
+  try {
+    const pool = await getPool();
+
+    const result = await pool.request().query(`
+      SELECT TOP (1)
+        sheet_no,
+        sheet_date
+      FROM [RDS].erp_t8_GI.dbo.sal_order1
+      WHERE sheet_type IN ('SOGI', 'SOCGI')
+      ORDER BY sheet_date DESC
+    `);
+
+    res.json({
+      success: true,
+      message: 'ERP T8 data access successful',
+      data: result.recordset,
+    });
+  } catch (error) {
+    console.error('ERP access failed:', error.message);
+
+    res.status(503).json({
+      success: false,
+      message: 'Cannot access ERP T8 data'
+    });
+  }
+});
+
+// API 4: SO Dashboard
+const soRoutes = require('./routes/so.routes');
+app.use('/api/so', soRoutes);
+
+// API 404 - BẮT BUỘC ĐẶT SAU CÁC API
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: 'API endpoint not found',
+  });
+});
+
+
+app.listen(PORT, () => {
+  console.log('=================================');
+  console.log('SO Cancellation Backend');
+  console.log(`Server: http://localhost:${PORT}`);
+  console.log('=================================');
+});
