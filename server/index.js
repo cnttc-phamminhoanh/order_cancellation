@@ -7,6 +7,12 @@ const { getPool } = require('./config/db');
 const app = express();
 const PORT = Number(process.env.PORT) || 3001;
 
+// Production: chỉ nghe 127.0.0.1, Nginx là cổng duy nhất mở ra ngoài.
+// Development: nghe 0.0.0.0 để điện thoại/máy khác trong LAN vẫn gọi được.
+const HOST =
+  process.env.HOST ||
+  (process.env.NODE_ENV === 'production' ? '127.0.0.1' : '0.0.0.0');
+
 app.use(cors({
   origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
 }));
@@ -90,9 +96,10 @@ app.use((req, res) => {
 });
 
 
-app.listen(PORT, () => {
+app.listen(PORT, HOST, () => {
   console.log('=================================');
   console.log('SO Cancellation Backend');
-  console.log(`Server: http://localhost:${PORT}`);
+  console.log(`Server: http://${HOST}:${PORT}`);
+  console.log(`NODE_ENV: ${process.env.NODE_ENV || 'development'}`);
   console.log('=================================');
 });

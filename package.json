@@ -1,0 +1,20 @@
+{
+  "name": "order-cancellation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SO Cancellation Monitor - React (Vite) client + Express API",
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "dev:client": "npm --prefix client run dev",
+    "dev:server": "npm --prefix server run dev",
+    "build": "npm --prefix client run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.4",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.4.26",
+    "globals": "^16.5.0"
+  }
+}

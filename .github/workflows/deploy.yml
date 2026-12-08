@@ -1,0 +1,96 @@
+name: Deploy
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Không cho 2 lần deploy chạy chồng lên nhau (runner tự host thường chỉ 1 job)
+concurrency:
+  group: deploy-order-cancellation
+  cancel-in-progress: false
+
+env:
+  APP_DIR: /home/it/order_cancellation
+  PM2_APP: order-cancellation-api
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    timeout-minutes: 20
+
+    steps:
+      - name: Lấy code mới nhất
+        uses: actions/checkout@v4
+
+      - name: Cài Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+            server/package-lock.json
+
+      - name: Cài dependency và build UI
+        run: |
+          set -euo pipefail
+          npm ci
+          npm --prefix client ci
+          npm run build
+
+      - name: Đồng bộ code sang thư mục chạy
+        run: |
+          set -euo pipefail
+          APP_DIR="${{ env.APP_DIR }}"
+          mkdir -p "$APP_DIR/client/dist" "$APP_DIR/server"
+
+          # UI: thay toàn bộ dist cũ bằng dist mới
+          rsync -a --delete --exclude '.env' \
+                "$GITHUB_WORKSPACE/client/dist/" "$APP_DIR/client/dist/"
+
+          # API: đồng bộ code, giữ nguyên .env / node_modules / logs trên server
+          rsync -a --delete \
+                --exclude 'node_modules' \
+                --exclude '.env' \
+                --exclude 'logs' \
+                "$GITHUB_WORKSPACE/server/" "$APP_DIR/server/"
+
+      - name: Cài dependency production cho API
+        run: |
+          set -euo pipefail
+          cd "${{ env.APP_DIR }}/server"
+
+          if [ ! -f .env ]; then
+            echo "LỖI: chưa có ${{ env.APP_DIR }}/server/.env — tạo file này trước khi deploy." >&2
+            exit 1
+          fi
+
+          npm ci --omit=dev --no-audit --no-fund
+
+      - name: Khởi động lại API bằng PM2
+        run: |
+          set -euo pipefail
+          cd "${{ env.APP_DIR }}/server"
+          pm2 startOrReload ecosystem.config.js --env production
+          pm2 save
+
+      - name: Kiểm tra API sau khi deploy
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 15); do
+            if curl -fsS http://127.0.0.1:4006/api/health >/dev/null 2>&1; then
+              echo "API đang chạy bình thường:"
+              curl -sS http://127.0.0.1:4006/api/health
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "LỖI: API không phản hồi sau 30 giây. Log 50 dòng gần nhất:" >&2
+          pm2 logs "${{ env.PM2_APP }}" --lines 50 --nostream || true
+          exit 1
