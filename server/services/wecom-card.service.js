@@ -1,5 +1,3 @@
-const https = require('node:https');
-
 const CARD_IMAGE_URL =
   'https://res.cloudinary.com/wkz2nk1s/image/upload/f_auto,q_auto/so-report-cat';
 

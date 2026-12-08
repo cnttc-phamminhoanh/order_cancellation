@@ -29,14 +29,6 @@
     return h >>> 0;
   }
 
-  function num(v) {
-    if (v === null || v === undefined || v === "") return null;
-    var n = Number(v);
-    return isNaN(n) ? null : Math.abs(n);
-  }
-
-  /* quantities keep their sign: an order-qty amendment is stored negative
-     (-54 = 54 units released), and the UI must show it as such */
   function signedNum(v) {
     if (v === null || v === undefined || v === "") return null;
     var n = Number(v);
