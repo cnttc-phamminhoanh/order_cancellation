@@ -8,15 +8,6 @@ function safeText(value) {
     .trim() || '-';
 }
 
-function formatQty(value) {
-  const qty = Number(value);
-  return Number.isFinite(qty)
-    ? new Intl.NumberFormat('en-US', {
-        maximumFractionDigits: 2,
-      }).format(qty)
-    : '-';
-}
-
 function groupOrders(orders) {
   const groups = new Map();
 
