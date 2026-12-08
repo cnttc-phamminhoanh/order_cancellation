@@ -8,7 +8,6 @@ on:
 permissions:
   contents: read
 
-# Không cho 2 lần deploy chạy chồng lên nhau (runner tự host thường chỉ 1 job)
 concurrency:
   group: deploy-order-cancellation
   cancel-in-progress: false
@@ -18,9 +17,9 @@ env:
   PM2_APP: order-cancellation-api
 
 jobs:
-  deploy:
+  build-and-deploy:
     runs-on: self-hosted
-    timeout-minutes: 20
+    timeout-minutes: 15
 
     steps:
       - name: Lấy code mới nhất
@@ -30,18 +29,18 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            client/package-lock.json
-            server/package-lock.json
 
-      - name: Cài dependency và build UI
+      - name: Cài dependency
         run: |
           set -euo pipefail
-          npm ci
-          npm --prefix client ci
-          npm run build
+          npm ci --prefer-offline --no-audit --no-fund
+          npm --prefix client ci --prefer-offline --no-audit --no-fund
+
+      - name: Kiểm tra code (ESLint)
+        run: npm run lint
+
+      - name: Build UI
+        run: npm run build
 
       - name: Đồng bộ code sang thư mục chạy
         run: |
@@ -70,7 +69,7 @@ jobs:
             exit 1
           fi
 
-          npm ci --omit=dev --no-audit --no-fund
+          npm ci --omit=dev --prefer-offline --no-audit --no-fund
 
       - name: Khởi động lại API bằng PM2
         run: |
