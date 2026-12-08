@@ -14,7 +14,8 @@ FROM OPENQUERY([RDS], 'SELECT so1.sheet_date AS so_date, so.close_date, so.sheet
     so1.cust_ord_no AS po_no, c.cust_name1 AS buyer, so1.sheet_type,
     CASE WHEN so1.sheet_type = ''SODGI'' THEN st.sheet_desc ELSE t.base_name END AS close_type,
     CASE WHEN so1.sheet_type = ''SODGI'' THEN ''Order quantity reduction'' ELSE so.close_desc END AS close_desc,
-    e.emp_name AS closed_by, CASE WHEN so1.sheet_type = ''SODGI'' THEN org.sheet_qty ELSE so.sheet_qty END AS order_qty,
+    CASE WHEN so1.sheet_type = ''SODGI'' THEN creator.emp_name ELSE e.emp_name END AS closed_by,
+    CASE WHEN so1.sheet_type = ''SODGI'' THEN org.sheet_qty ELSE so.sheet_qty END AS order_qty,
     CASE WHEN so1.sheet_type = ''SODGI'' THEN ABS(so.sheet_qty) ELSE 0 END AS reduce_qty,
     so1.cur_no, so1.sheet_amt, cr.cur_rate FROM erp_t8_GI.dbo.sal_order2 so WITH(NOLOCK)
     INNER JOIN erp_t8_GI.dbo.sal_order1 so1 WITH(NOLOCK) ON so.sheet_no = so1.sheet_no
@@ -23,6 +24,7 @@ FROM OPENQUERY([RDS], 'SELECT so1.sheet_date AS so_date, so.close_date, so.sheet
     LEFT JOIN erp_t8_GI.dbo.bas_base_code t WITH(NOLOCK) ON t.code_type = ''329'' AND t.base_code = so.close_type
     LEFT JOIN erp_t8_GI.dbo.bas_cust c WITH(NOLOCK) ON c.cust_no = so1.cust_no1
     LEFT JOIN erp_t8_GI.dbo.bas_emp e WITH(NOLOCK) ON e.emp_no = so.close_user
+    LEFT JOIN erp_t8_GI.dbo.bas_emp creator WITH(NOLOCK) ON creator.emp_no = so1.create_user
     LEFT JOIN erp_t8_GI.dbo.bas_cur cr WITH(NOLOCK) ON cr.cur_code = so1.cur_no
     LEFT JOIN (SELECT sheet_type, MAX(sheet_desc) AS sheet_desc FROM erp_t8_GI.dbo.sys_sheet_type WITH(NOLOCK)
     WHERE sheet_type = ''SODGI'' GROUP BY sheet_type) st ON st.sheet_type = so1.sheet_type
