@@ -75,7 +75,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "${{ env.APP_DIR }}/server"
-          pm2 startOrReload ecosystem.config.js --env production
+          pm2 startOrReload ecosystem.config.js
           pm2 save
 
       - name: Kiểm tra API sau khi deploy
@@ -90,6 +90,11 @@ jobs:
             sleep 2
           done
 
-          echo "LỖI: API không phản hồi sau 30 giây. Log 50 dòng gần nhất:" >&2
+          echo "LỖI: API không phản hồi ở cổng 4006 sau 30 giây." >&2
+          echo "----- Cổng đang nghe -----" >&2
+          ss -ltnp | grep -E ':(3001|4006)' || echo "Không thấy cổng 3001 hay 4006" >&2
+          echo "----- Biến môi trường của app -----" >&2
+          pm2 describe "${{ env.PM2_APP }}" | grep -iE 'status|uptime|exec cwd|script path|node env|PORT' || true
+          echo "----- 50 dòng log gần nhất -----" >&2
           pm2 logs "${{ env.PM2_APP }}" --lines 50 --nostream || true
           exit 1
