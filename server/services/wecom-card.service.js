@@ -95,13 +95,13 @@ function buildSoCards(orders, reportDate) {
             ],
             card_action: {
                 type: 1,
-                url: process.env.SO_DASHBOARD_URL || 'https://example.com'
+                url: process.env.SO_DASHBOARD_URL || 'http://172.18.1.12:8085/'
             },
             jump_list: [
             {
                 type: 1,
                 title: '📄 View Details / 查看详情',
-                url: process.env.SO_DASHBOARD_URL || 'https://example.com'
+                url: process.env.SO_DASHBOARD_URL || 'http://172.18.1.12:8085/'
             }
             ]
         }

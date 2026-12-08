@@ -9,6 +9,7 @@ const envResult = require('dotenv').config({ path: envPath, quiet: true });
 const express = require('express');
 const cors = require('cors');
 const { getPool } = require('./config/db');
+const { startWecomScheduler } = require('./services/wecom-scheduler.service');
 
 const app = express();
 
@@ -118,4 +119,5 @@ app.listen(PORT, HOST, () => {
   console.log(`NODE_ENV: ${process.env.NODE_ENV || 'development'}`);
   console.log(`Env file: ${envStatus} — ${envPath}`);
   console.log('=================================');
+  startWecomScheduler();
 });
