@@ -126,6 +126,18 @@ function buildDashboard(orders) {
   };
 }
 
+function hideLoading() {
+  const loading = document.getElementById('so-loading');
+  if (!loading) return;
+
+  loading.style.opacity = '0';
+  loading.style.pointerEvents = 'none';
+
+  setTimeout(() => {
+    loading.remove();
+  }, 350);
+}
+
 async function bootstrap() {
   const response = await fetch('/api/so/dashboard');
 
@@ -158,15 +170,62 @@ async function bootstrap() {
   await import('./legacy/table.jsx');
   await import('./legacy/drawer.jsx');
   await import('./legacy/app.jsx');
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      hideLoading();
+    });
+  });
 }
 
 bootstrap().catch((error) => {
   console.error('Application startup failed:', error);
 
+  const loading = document.getElementById('so-loading');
   const root = document.getElementById('root');
 
   if (root) {
-    root.textContent =
-      'Không thể tải dữ liệu Dashboard. Vui lòng kiểm tra API và Console.';
+    root.textContent = '';
+  }
+
+  if (!loading) return;
+
+  // Dừng thanh Loading khi API gặp lỗi.
+  const progress = loading.querySelector('.so-loading-progress');
+
+  if (progress) {
+    progress.style.display = 'none';
+  }
+
+  // Chỉ hiển thị nút thử lại, không có thông báo chữ.
+  if (!loading.querySelector('#so-retry')) {
+    const button = document.createElement('button');
+
+    button.id = 'so-retry';
+    button.type = 'button';
+    button.textContent = '↻';
+
+    button.setAttribute('aria-label', 'Thử tải lại dữ liệu');
+    button.title = 'Thử lại';
+
+    Object.assign(button.style, {
+      marginTop: '24px',
+      width: '44px',
+      height: '44px',
+      border: 'none',
+      borderRadius: '50%',
+      background: '#2563eb',
+      color: '#fff',
+      fontSize: '24px',
+      cursor: 'pointer',
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+    });
+
+    button.addEventListener('click', () => {
+      window.location.reload();
+    });
+
+    loading.querySelector('.so-loading-content')?.appendChild(button);
   }
 });

@@ -95,7 +95,7 @@ CREATE UNIQUE CLUSTERED INDEX IX_mo_close ON #mo_close(mo_no);
 SELECT w.mo_no, c.RegDate AS work_date, SUM(CAST(c.cost AS DECIMAL(28,8))) AS lb_vnd,
     SUM(CASE WHEN c.cost IS NULL THEN 1 ELSE 0 END) AS missing_cost INTO #lb FROM #wo w
 INNER JOIN #mo_close mc ON mc.mo_no = w.mo_no INNER JOIN t_wo_igarment_cost_v3 c ON c.WrkOrder = w.wo
-WHERE c.StepNo <> 450 AND c.qty > 0 AND c.RegDate <= mc.max_close_date
+WHERE c.qty > 0 AND c.RegDate <= mc.max_close_date
 GROUP BY w.mo_no, c.RegDate;
 CREATE UNIQUE CLUSTERED INDEX IX_lb ON #lb(mo_no, work_date);
 DROP TABLE IF EXISTS #mo_close;

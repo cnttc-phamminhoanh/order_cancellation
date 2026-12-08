@@ -1,24 +1,107 @@
-
 <!doctype html>
-<html lang="en">
+<html lang="vi">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>Order Cancellation Dashboard</title>
+    <title>SO Cancellation Monitor</title>
 
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500&display=swap"
     />
+
+    <style>
+      #so-loading {
+        position: fixed;
+        inset: 0;
+        z-index: 999999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #f3f5f6;
+        font-family: 'Be Vietnam Pro', sans-serif;
+        transition: opacity 0.35s ease;
+      }
+
+      .so-loading-content {
+        width: min(90%, 620px);
+        text-align: center;
+      }
+
+      .so-loading-cat {
+        width: min(100%, 440px);
+        height: auto;
+        animation: catFloat 2.5s ease-in-out infinite;
+      }
+
+      .so-loading-title {
+        margin: 20px 0 10px;
+        color: #172554;
+        font-size: 24px;
+        font-weight: 700;
+      }
+
+      .so-loading-description {
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.8;
+      }
+
+      .so-loading-progress {
+        width: min(100%, 350px);
+        height: 8px;
+        margin: 26px auto 0;
+        background: #dbeafe;
+        border-radius: 20px;
+        overflow: hidden;
+      }
+
+      .so-loading-progress::after {
+        content: '';
+        display: block;
+        width: 35%;
+        height: 100%;
+        background: linear-gradient(90deg, #60a5fa, #2563eb);
+        border-radius: inherit;
+        animation: loadingMove 1.5s ease-in-out infinite;
+      }
+
+      @keyframes catFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-9px); }
+      }
+
+      @keyframes loadingMove {
+        0% { transform: translateX(-110%); }
+        100% { transform: translateX(300%); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .so-loading-cat,
+        .so-loading-progress::after {
+          animation: none;
+        }
+      }
+    </style>
   </head>
 
   <body>
+    <div id="so-loading" role="status" aria-live="polite">
+      <div class="so-loading-content">
+        <img
+          class="so-loading-cat"
+          src="/loading-cat.png"
+          alt="Chú mèo đang xử lý đơn hàng SO"
+        />
+        <div class="so-loading-progress"></div>
+      </div>
+    </div>
+
     <div id="root"></div>
+
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

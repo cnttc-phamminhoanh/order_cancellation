@@ -304,9 +304,7 @@
 
     /* step 1 — load once, then serve from cache */
     fetchDashboard: function () {
-      if (!adapter.dashboardUrl) {
-        ensureCache();
-      }
+      ensureCache();
       if (cache.list) {
         return Promise.resolve(cache.list);
       }
