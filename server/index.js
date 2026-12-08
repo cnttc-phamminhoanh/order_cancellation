@@ -7,8 +7,6 @@ const { getPool } = require('./config/db');
 const app = express();
 const PORT = Number(process.env.PORT) || 3001;
 
-// Production: chỉ nghe 127.0.0.1, Nginx là cổng duy nhất mở ra ngoài.
-// Development: nghe 0.0.0.0 để điện thoại/máy khác trong LAN vẫn gọi được.
 const HOST =
   process.env.HOST ||
   (process.env.NODE_ENV === 'production' ? '127.0.0.1' : '0.0.0.0');
