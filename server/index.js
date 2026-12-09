@@ -1,10 +1,6 @@
 const path = require('node:path');
-
-// Đọc .env bằng đường dẫn tuyệt đối (cạnh file này), không phụ thuộc thư mục
-// làm việc của PM2. Trước đây dotenv đọc theo process.cwd() nên có lần không
-// tìm thấy .env, PORT rơi về số mặc định 3001 => health check 4006 thất bại.
 const envPath = path.join(__dirname, '.env');
-const envResult = require('dotenv').config({ path: envPath, quiet: true });
+require('dotenv').config({ path: envPath, quiet: true });
 
 const express = require('express');
 const cors = require('cors');
@@ -107,17 +103,10 @@ app.use((req, res) => {
   });
 });
 
-
 app.listen(PORT, HOST, () => {
-  const envStatus = envResult.error
-    ? `KHÔNG đọc được (${envResult.error.code || envResult.error.message})`
-    : 'đã đọc';
-
   console.log('=================================');
   console.log('SO Cancellation Backend');
   console.log(`Server: http://${HOST}:${PORT}`);
-  console.log(`NODE_ENV: ${process.env.NODE_ENV || 'development'}`);
-  console.log(`Env file: ${envStatus} — ${envPath}`);
-  console.log('=================================');
   startWecomScheduler();
+  console.log('=================================');
 });

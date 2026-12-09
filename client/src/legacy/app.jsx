@@ -29,16 +29,13 @@ function App() {
   const colors = PALETTES[paletteKey];
   const yearWindowAll = t.yearWindow === "all";
 
-  /* Colour follows rank, not identity: sort by SO count, then hand each card
-     the palette entry for its position. Any new close_type the backend adds
-     gets a colour here — no per-type mapping to maintain. */
   const colorByType = React.useMemo(() => {
     const map = {};
     sortCardsByVolume(CARDS).forEach((c, rank) => {
       map[c.close_type] = getColorByRank(rank, colors);
     });
     return map;
-  }, [paletteKey]);
+  }, [colors]);
 
   React.useEffect(() => {
     document.documentElement.dataset.density = t.density || "regular";
