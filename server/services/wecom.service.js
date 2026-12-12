@@ -8,96 +8,45 @@ function safeText(value) {
     .trim() || '-';
 }
 
-function groupOrders(orders) {
-  const groups = new Map();
-
-  for (const order of orders) {
-    const code = safeText(order.close_type);
-    const name = safeText(order.close_type_desc);
-    const key = code;
-
-    if (!groups.has(key)) {
-      groups.set(key, { name, orders: [] });
-    }
-
-    groups.get(key).orders.push(order);
-  }
-
-  return [...groups.values()];
-}
-
-function formatOrder(order, index) {
-  return [
-    `**${String(index).padStart(2, '0')}. SO: ${safeText(order.so_no)}/${safeText(order.so_id)}**`,
-    `> PO No: ${safeText(order.po_no)}`,
-    `> Buyer: ${safeText(order.buyer)}`,
-    `> Closed By: ${safeText(order.closed_by)}`
-  ].join('\n');
-}
-
 function buildMessages(orders, reportDate) {
-  const groups = groupOrders(orders);
-  const header = [
-    '**📋 SO DETAILS**',
-    `Date: ${reportDate}`,
-    '──────────────────────────────'
-    ].join('\n');
+  const dashboardUrl =
+    process.env.SO_DASHBOARD_URL || 'http://172.18.1.12:8085/';
 
-  const messages = [];
-  let current = header;
+  const separator = '───────────────────────────────────────';
 
-  const byteLength = (value) =>
-    Buffer.byteLength(value, 'utf8');
+  const lines = [
+    '# <font color="warning">⚠️ CANCELLED ORDERS</font>',
+    `🗓️ Date: ${reportDate}\u3000\u3000                  **📊 TOTAL SO: ${orders.length}**`,
+    '',
+    separator,
+    ''
+  ];
 
-  for (const group of groups) {
-    let index = 0;
-    const groupTitle = `\n\n🔴 <font color="warning">**${group.name}**</font>`;
+  orders.slice(0, 5).forEach((order, index) => {
+    const reason = safeText(order.reason);
 
-    let needGroupTitle = true;
+    lines.push(
+      `<font color="warning">**${String(index + 1).padStart(2, '0')}.**</font> ` +
+      `${safeText(order.so_no)}/${safeText(order.so_id)}` +
+      ` · ${safeText(order.cust_style)}` +
+      ` · ${reason}`
+    );
+  });
 
-    for (const order of group.orders) {
-      index++;
+  lines.push(
+    '',
+    separator,
+    '',
+    `[📄 View Details / 查看详情](${dashboardUrl})`
+  );
 
-      const detail = `\n\n${formatOrder(order, index)}`;
+  const content = lines.join('\n');
 
-      let addition =
-        (needGroupTitle ? groupTitle : '') + detail;
-
-      if (
-        byteLength(current + addition) >
-        MAX_MESSAGE_LENGTH
-      ) {
-        if (current === header) {
-          throw new Error(
-            `SO ${order.so_no}/${order.so_id} exceeds message limit`
-          );
-        }
-
-        messages.push(current);
-        current = header;
-        needGroupTitle = true;
-        addition = groupTitle + detail;
-      }
-
-      if (
-        byteLength(current + addition) >
-        MAX_MESSAGE_LENGTH
-      ) {
-        throw new Error(
-          `SO ${order.so_no}/${order.so_id} exceeds message limit`
-        );
-      }
-
-      current += addition;
-      needGroupTitle = false;
-    }
+  if (Buffer.byteLength(content, 'utf8') > MAX_MESSAGE_LENGTH) {
+    throw new Error('WeCom report exceeds message limit');
   }
 
-  if (current !== header || messages.length === 0) {
-    messages.push(current);
-  }
-
-  return messages;
+  return [content];
 }
 
 function sendMarkdown(content) {
@@ -119,7 +68,7 @@ function sendMarkdown(content) {
 
   const payload = JSON.stringify({
     msgtype: 'markdown',
-    markdown: { content },
+    markdown: { content }
   });
 
   return new Promise((resolve, reject) => {
@@ -129,9 +78,9 @@ function sendMarkdown(content) {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Content-Length': Buffer.byteLength(payload),
+          'Content-Length': Buffer.byteLength(payload)
         },
-        timeout: 10000,
+        timeout: 10000
       },
       (res) => {
         let body = '';
@@ -164,12 +113,11 @@ function sendMarkdown(content) {
     });
 
     req.on('error', reject);
-    req.write(payload);
-    req.end();
+    req.end(payload);
   });
 }
 
 module.exports = {
   buildMessages,
-  sendMarkdown,
+  sendMarkdown
 };
